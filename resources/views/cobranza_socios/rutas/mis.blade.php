@@ -5,7 +5,7 @@
             <p class="text-sm text-gray-500">Solo rutas donde tienes empresas asignadas.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border overflow-hidden">
+        <div class="bg-white rounded-2xl border overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead class="bg-gray-50 text-gray-600">
                     <tr>

@@ -36,7 +36,7 @@
                     @foreach ($validaciones as $v)
                         <tr>
                             <td class="fw-500">{{ $v->nombre_formacion }}</td>
-                            <td class="muted">{{ $v->fecha_formacion }}</td>
+                            <td class="muted">{{ $v->fecha_formacion ? \Illuminate\Support\Carbon::parse($v->fecha_formacion)->format('d/m/Y') : '—' }}</td>
                             <td><span class="vqr-year">{{ $v->anio }}</span></td>
                             <td><span class="vqr-token">{{ $v->token }}</span></td>
                             <td>
@@ -82,6 +82,8 @@
 
         .vqr-header {
             display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 24px;
@@ -133,11 +135,12 @@
             background: #fff;
             border: 0.5px solid rgba(0, 0, 0, .1);
             border-radius: 12px;
-            overflow: hidden;
+            overflow-x: auto;
         }
 
         .vqr-table {
             width: 100%;
+            min-width: 760px;
             border-collapse: collapse;
             table-layout: fixed;
         }

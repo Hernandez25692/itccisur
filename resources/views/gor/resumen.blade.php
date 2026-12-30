@@ -76,7 +76,7 @@
                     </div>
                 </div>
 
-                <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
                     <div class="space-y-2">
                         <label class="text-sm font-semibold text-gray-700 flex items-center gap-2">
                             <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,9 +123,9 @@
                             class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white shadow-sm">
                     </div>
 
-                    <div class="flex gap-3">
+                    <div class="flex flex-wrap gap-3 md:col-span-3 md:justify-end">
                         <button type="submit"
-                            class="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2">
+                            class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

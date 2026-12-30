@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -12,8 +13,23 @@ test('profile page is displayed', function () {
     $response->assertOk();
 });
 
+test('solo admin_ti puede cambiar su correo', function () {
+    $user = User::factory()->create(['email' => 'original@example.com']);
+
+    $this->actingAs($user)->get('/profile')->assertSee('solicítelo a TI');
+    $this->patch('/profile', ['name' => 'Otro Nombre', 'email' => 'nuevo@example.com'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profile');
+
+    expect($user->refresh()->name)->toBe('Otro Nombre')
+        ->and($user->email)->toBe('original@example.com')
+        ->and($user->email_verified_at)->not->toBeNull();
+});
+
 test('profile information can be updated', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create()->assignRole(Role::findOrCreate('admin_ti'));
+
+    $this->actingAs($user)->get('/profile')->assertDontSee('solicítelo a TI');
 
     $response = $this
         ->actingAs($user)

@@ -25,15 +25,15 @@
 
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
 
-            <div class="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm">
-                <div class="flex items-center justify-between">
+            <div class="bg-white border border-gray-200 p-4 sm:p-6 rounded-2xl shadow-sm">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <p class="text-sm text-gray-600">En revisión de Gerencia</p>
                         <p class="text-3xl font-bold text-blue-600 mt-2">
                             {{ $porEstado['enviado'] ?? 0 }}
                         </p>
                     </div>
-                    <div class="p-3 bg-blue-50 rounded-xl">
+                    <div class="hidden sm:block p-3 bg-blue-50 rounded-xl">
                         <svg class="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                         </svg>
@@ -41,15 +41,15 @@
                 </div>
             </div>
 
-            <div class="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm">
-                <div class="flex items-center justify-between">
+            <div class="bg-white border border-gray-200 p-4 sm:p-6 rounded-2xl shadow-sm">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <p class="text-sm text-gray-600">Planes Aprobados</p>
                         <p class="text-3xl font-bold text-green-600 mt-2">
                             {{ $porEstado['aprobado'] ?? 0 }}
                         </p>
                     </div>
-                    <div class="p-3 bg-green-50 rounded-xl">
+                    <div class="hidden sm:block p-3 bg-green-50 rounded-xl">
                         <svg class="w-7 h-7 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
@@ -57,15 +57,15 @@
                 </div>
             </div>
 
-            <div class="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm">
-                <div class="flex items-center justify-between">
+            <div class="bg-white border border-gray-200 p-4 sm:p-6 rounded-2xl shadow-sm">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <p class="text-sm text-gray-600">En Borrador</p>
                         <p class="text-3xl font-bold text-yellow-600 mt-2">
                             {{ $porEstado['borrador'] ?? 0 }}
                         </p>
                     </div>
-                    <div class="p-3 bg-yellow-50 rounded-xl">
+                    <div class="hidden sm:block p-3 bg-yellow-50 rounded-xl">
                         <svg class="w-7 h-7 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
@@ -73,15 +73,15 @@
                 </div>
             </div>
 
-            <div class="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm">
-                <div class="flex items-center justify-between">
+            <div class="bg-white border border-gray-200 p-4 sm:p-6 rounded-2xl shadow-sm">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <p class="text-sm text-gray-600">Planes Rechazados</p>
                         <p class="text-3xl font-bold text-red-600 mt-2">
                             {{ $porEstado['rechazado'] ?? 0 }}
                         </p>
                     </div>
-                    <div class="p-3 bg-red-50 rounded-xl">
+                    <div class="hidden sm:block p-3 bg-red-50 rounded-xl">
                         <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>

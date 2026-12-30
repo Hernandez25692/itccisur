@@ -13,7 +13,7 @@
             </a>
         </div>
 
-        <div class="bg-white rounded-xl border-2 border-blue-200 overflow-hidden shadow-lg">
+        <div class="bg-white rounded-xl border-2 border-blue-200 overflow-x-auto shadow-lg">
             <table class="min-w-full text-sm">
                 <thead class="bg-gradient-to-r from-blue-900 to-blue-800 text-white">
                     <tr>

@@ -76,9 +76,7 @@
                             <tr class="hover:bg-gray-50/80 transition-colors duration-200">
                                 <td class="p-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#C5A049] to-[#D8B96E] flex items-center justify-center text-white font-bold text-lg shadow-md">
-                                            {{ strtoupper(substr($user->name, 0, 1)) }}
-                                        </div>
+                                        <x-avatar :usuario="$user" class="w-12 h-12 text-lg shadow-md" />
                                         <div>
                                             <h3 class="font-semibold text-gray-900">{{ $user->name }}</h3>
                                             <div class="flex items-center gap-2 mt-1">

@@ -15,8 +15,14 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        $reglas = ['name' => ['required', 'string', 'max:255']];
+
+        // El correo es el usuario para entrar: solo lo cambia admin_ti. Si otro lo manda, se ignora
+        if (! $this->user()->hasRole('admin_ti')) {
+            return $reglas;
+        }
+
+        return $reglas + [
             'email' => [
                 'required',
                 'string',

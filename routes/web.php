@@ -33,13 +33,15 @@
         ->name('admin.')
         ->group(function () {
             Route::resource('users', UserController::class);
+            Route::get('permisos', [\App\Http\Controllers\Admin\PermisoController::class, 'index'])->name('permisos.index');
+            Route::put('permisos', [\App\Http\Controllers\Admin\PermisoController::class, 'update'])->name('permisos.update');
         });
 
     Route::get('/dashboard-ti', [DashboardTIController::class, 'index'])
-        ->middleware(['auth', 'role:admin_ti|gerencia'])
+        ->middleware(['auth', 'permission:ver dashboard_ti'])
         ->name('dashboard-ti.index');
 
-    Route::middleware(['auth'])->group(function () {
+    Route::middleware(['auth', 'permission:ver validaciones_qr'])->group(function () {
         Route::resource('validaciones_qr', ValidacionQrController::class);
     });
     Route::get('/validar/{token}', [ValidacionQrController::class, 'validar'])->name('validaciones_qr.validar');
@@ -47,7 +49,7 @@
     Route::get('/qr-preview/{token}', [ValidacionQrController::class, 'qrPreview']);
 
 
-    Route::middleware(['auth', 'role:GOR|admin_ti|gerencia|GOR_Gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver gor_resumen'])->group(function () {
         Route::get('/gor/resumen', [GorResumenController::class, 'index'])->name('gor.resumen');
     });
 
@@ -72,7 +74,7 @@
         )->name('actividad.ejecucion.store');
     });
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver plan_trabajo'])->group(function () {
         Route::get(
             'actividad-ejecucion/{ejecucion}/evidencia',
             [\App\Http\Controllers\ActividadEjecucionController::class, 'evidencia']
@@ -81,7 +83,7 @@
 
 
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver control'])->group(function () {
 
         Route::prefix('control')->group(function () {
             Route::get('/', [\App\Http\Controllers\ControlRecordatorioController::class, 'index'])->name('control.index');
@@ -93,7 +95,7 @@
         });
     });
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia|usuario|calendario'])
+    Route::middleware(['auth', 'permission:ver calendario_resumen'])
         ->prefix('calendario-editorial')
         ->name('calendario-editorial.')
         ->group(function () {
@@ -105,7 +107,7 @@
 
 
 
-    Route::middleware(['auth', 'role:GOR|admin_ti|gerencia|GOR_Gerencia'])
+    Route::middleware(['auth', 'permission:ver gor_antecedentes'])
         ->prefix('gor')
         ->name('gor.')
         ->group(function () {
@@ -136,7 +138,7 @@
 
 
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia|usuario|calendario'])
+    Route::middleware(['auth', 'permission:ver calendario'])
         ->prefix('calendario-editorial')
         ->name('calendario-editorial.')
         ->group(function () {
@@ -181,12 +183,12 @@
     Route::get(
         '/calendario-editorial/adjuntos/{adjunto}',
         [CalendarioEditorialController::class, 'verAdjunto']
-    )->name('calendario-editorial.adjuntos.show');
+    )->middleware(['auth', 'permission:ver calendario'])->name('calendario-editorial.adjuntos.show');
 
     Route::delete(
         '/calendario-editorial/adjuntos/{adjunto}',
         [CalendarioEditorialController::class, 'destroyAdjunto']
-    )->name('calendario-editorial.adjuntos.destroy');
+    )->middleware(['auth', 'permission:ver calendario'])->name('calendario-editorial.adjuntos.destroy');
 
 
     // Bitácora de Actividades TI: registra y edita TI; gerencia consulta
@@ -201,7 +203,7 @@
             ->name('bitacora.update');
     });
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver bitacora'])->group(function () {
 
         Route::get('/bitacora', [App\Http\Controllers\BitacoraActividadController::class, 'index'])
             ->name('bitacora.index');
@@ -210,7 +212,7 @@
         Route::get('/bitacora/{id}/evidencia', [App\Http\Controllers\BitacoraActividadController::class, 'evidencia'])
             ->name('bitacora.evidencia');
     });
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver dashboard_ti'])->group(function () {
         Route::get('/gerente/dashboard-ti', [App\Http\Controllers\DashboardTIController::class, 'index'])
             ->name('dashboard.ti');
     });
@@ -235,7 +237,7 @@
             ->name('plan-actividad.update');
     });
 
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])->group(function () {
+    Route::middleware(['auth', 'permission:ver plan_trabajo'])->group(function () {
 
         // Sin destroy: no hay borrado de planes
         Route::resource('plan-trabajo', PlanTrabajoController::class)
@@ -265,7 +267,7 @@
             ->name('plan-trabajo.rechazar');
     });
 
-    Route::middleware(['auth', 'role:GOR|admin_ti|gerencia|GOR_Gerencia'])
+    Route::middleware(['auth', 'permission:ver audiencias'])
         ->prefix('audiencias')
         ->name('audiencias.')
         ->group(function () {
@@ -296,7 +298,7 @@
     })->middleware(['auth', 'verified'])->name('dashboard');
 
 
-    Route::middleware(['auth', 'role:admin_ti|cobranza'])
+    Route::middleware(['auth', 'permission:ver cobranza'])
         ->prefix('cobranza-socios')
         ->name('cobranza.')
         ->group(function () {
@@ -354,31 +356,23 @@
             Route::post('/rutas/{ruta}/reasignar-empresa', [RutaController::class, 'reasignarEmpresa'])
                 ->name('rutas.reasignar_empresa');
 
+            Route::post('/rutas/{ruta}/asignar-gestores', [RutaController::class, 'asignarGestores'])
+                ->middleware('role:admin_ti|gerencia')
+                ->name('rutas.asignar');
+
+            // Estado de cuenta por empresa
+            Route::get('/empresas/{empresa}/estado-cuenta', [EmpresaController::class, 'estadoCuenta'])
+                ->name('empresas.estado_cuenta');
+            Route::get('/empresas/{empresa}/estado-cuenta/pdf', [EmpresaController::class, 'estadoCuentaPdf'])
+                ->name('empresas.estado_cuenta_pdf');
+
             Route::post(
                 '/rutas/{ruta}/agregar-empresa',
                 [RutaController::class, 'agregarEmpresa']
             )->name('rutas.agregar_empresa');
         });
 
-    // Estado de cuenta por empresa
-    Route::get('/cobranza-socios/empresas/{empresa}/estado-cuenta', [\App\Http\Controllers\Cobranza\EmpresaController::class, 'estadoCuenta'])
-        ->name('cobranza.empresas.estado_cuenta');
-
-    Route::get('/cobranza-socios/empresas/{empresa}/estado-cuenta/pdf', [\App\Http\Controllers\Cobranza\EmpresaController::class, 'estadoCuentaPdf'])
-        ->name('cobranza.empresas.estado_cuenta_pdf');
-
-
-    Route::post(
-        'cobranza-socios/rutas/{ruta}/asignar-gestores',
-        [\App\Http\Controllers\Cobranza\RutaController::class, 'asignarGestores']
-    )->name('cobranza.rutas.asignar');
-
-    Route::post('/cobranza-socios/rutas/{ruta}/reasignar-empresa', [RutaController::class, 'reasignarEmpresa'])
-        ->name('cobranza.rutas.reasignar_empresa');
-
-
-
-    Route::middleware(['auth', 'role:admin_ti|gerencia'])
+    Route::middleware(['auth', 'permission:ver reporte_pagos'])
         ->prefix('cobranza-socios/reportes')
         ->name('cobranza.reportes.')
         ->group(function () {
@@ -390,13 +384,16 @@
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+        Route::post('/profile/foto', [ProfileController::class, 'guardarFoto'])->name('profile.foto.guardar');
+        Route::delete('/profile/foto', [ProfileController::class, 'quitarFoto'])->name('profile.foto.quitar');
+        Route::get('/profile/foto/{user}', [ProfileController::class, 'foto'])->name('profile.foto');
     });
 
 
 
 
     // Recursos Humanos
-    Route::middleware(['auth', 'role:admin_ti|rrhh'])
+    Route::middleware(['auth', 'permission:ver empleados'])
         ->prefix('rrhh')
         ->group(function () {
 
@@ -404,6 +401,11 @@
 
             Route::patch('empleados/{empleado}/estado', [RrhhEmpleadoController::class, 'cambiarEstado'])
                 ->name('empleados.estado');
+        });
+
+    Route::middleware(['auth', 'permission:ver vacaciones'])
+        ->prefix('rrhh')
+        ->group(function () {
 
             Route::get('vacaciones', [RrhhVacacionesController::class, 'index'])->name('vacaciones.index');
 
@@ -440,12 +442,12 @@
                 ->name('vacaciones.comprobante');
         });
 
-    // Ventanilla: el receptor captura y ve solo lo suyo; control y producción ve el consolidado
+    // Ventanilla: el receptor captura y ve solo lo suyo; los demás roles con permiso ven el consolidado
     foreach ([
         'ingresos' => \App\Http\Controllers\Ventanilla\IngresoController::class,
         'retornos' => \App\Http\Controllers\Ventanilla\RetornoController::class,
     ] as $tipo => $controlador) {
-        Route::middleware(['auth', 'role:receptor|control_produccion|admin_ti'])
+        Route::middleware(['auth', "permission:ver ventanilla_{$tipo}"])
             ->prefix("ventanilla/{$tipo}")
             ->name("ventanilla.{$tipo}.")
             ->controller($controlador)
@@ -458,7 +460,7 @@
             });
     }
 
-    Route::middleware(['auth', 'role:control_produccion|admin_ti'])
+    Route::middleware(['auth', 'permission:ver ventanilla_receptores'])
         ->prefix('ventanilla')
         ->name('ventanilla.')
         ->group(function () {

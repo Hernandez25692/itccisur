@@ -19,12 +19,9 @@ class IngresoController extends Controller
     /** Clave en config('ventanilla.tipos') */
     protected string $tipo = 'ingresos';
 
-    // Quienes ven el consolidado de todos. El receptor solo ve lo suyo.
-    private const ROLES_CONSOLIDADO = ['control_produccion', 'admin_ti'];
-
     public function index(Request $request)
     {
-        $consolidado = $request->user()->hasAnyRole(self::ROLES_CONSOLIDADO);
+        $consolidado = $this->veConsolidado($request);
 
         if (! $consolidado && ! $this->receptorPropio($request)) {
             return view('ventanilla.control.sin-receptor', $this->textos());
@@ -158,7 +155,7 @@ class IngresoController extends Controller
             'receptor' => ['nullable', 'integer'],
         ]);
 
-        if ($request->user()->hasAnyRole(self::ROLES_CONSOLIDADO)) {
+        if ($this->veConsolidado($request)) {
             $receptor = $request->filled('receptor') ? Receptor::findOrFail($request->query('receptor')) : null;
         } else {
             $receptor = $this->receptorPropio($request);
@@ -166,6 +163,16 @@ class IngresoController extends Controller
         }
 
         return new CierreDiario(Carbon::parse($request->query('fecha') ?: today()), $receptor, $this->tipo);
+    }
+
+    /** El rol receptor solo ve lo suyo; cualquier otro rol con permiso para la vista ve el consolidado. */
+    private function veConsolidado(Request $request): bool
+    {
+        $usuario = $request->user();
+
+        return $usuario->hasRole('admin_ti')
+            || $usuario->roles->where('name', '!=', 'receptor')
+                ->contains(fn ($rol) => $rol->hasPermissionTo("ver ventanilla_{$this->tipo}"));
     }
 
     private function textos(): array
