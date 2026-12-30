@@ -440,4 +440,31 @@
                 ->name('vacaciones.comprobante');
         });
 
+    // Ventanilla: el receptor captura y ve solo lo suyo; control y producción ve el consolidado
+    foreach ([
+        'ingresos' => \App\Http\Controllers\Ventanilla\IngresoController::class,
+        'retornos' => \App\Http\Controllers\Ventanilla\RetornoController::class,
+    ] as $tipo => $controlador) {
+        Route::middleware(['auth', 'role:receptor|control_produccion|admin_ti'])
+            ->prefix("ventanilla/{$tipo}")
+            ->name("ventanilla.{$tipo}.")
+            ->controller($controlador)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::put('/', 'guardar')->middleware('role:receptor')->name('guardar');
+                Route::get('/imprimir', 'imprimir')->name('imprimir');
+                Route::get('/pdf', 'pdf')->name('pdf');
+                Route::get('/excel', 'excel')->name('excel');
+            });
+    }
+
+    Route::middleware(['auth', 'role:control_produccion|admin_ti'])
+        ->prefix('ventanilla')
+        ->name('ventanilla.')
+        ->group(function () {
+            Route::resource('receptores', \App\Http\Controllers\Ventanilla\ReceptorController::class)
+                ->parameters(['receptores' => 'receptor'])
+                ->except(['show', 'destroy']);
+        });
+
     require __DIR__ . '/auth.php';

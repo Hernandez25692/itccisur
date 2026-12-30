@@ -315,6 +315,29 @@
                 <div class="mb-6">
 
 
+                    @role('receptor|control_produccion|admin_ti')
+                        <p class="px-4 py-2 text-xs font-semibold text-blue-300 uppercase tracking-wide" :class="{ 'hidden': !sidebarOpen }">Ventanilla</p>
+                        <a href="{{ route('ventanilla.ingresos.index') }}"
+                            class="flex items-center px-4 py-3 text-blue-100 rounded-lg transition-all duration-200 {{ request()->routeIs('ventanilla.ingresos.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}"
+                            :class="{ 'justify-center px-3': !sidebarOpen }" :title="!sidebarOpen ? 'Control Diario' : ''">
+                            <i class="fas fa-cash-register w-5 text-lg flex-shrink-0"></i>
+                            <span class="ml-3 font-medium truncate" :class="{ 'hidden': !sidebarOpen }">Control Diario</span>
+                        </a>
+                        <a href="{{ route('ventanilla.retornos.index') }}"
+                            class="flex items-center px-4 py-3 text-blue-100 rounded-lg transition-all duration-200 {{ request()->routeIs('ventanilla.retornos.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}"
+                            :class="{ 'justify-center px-3': !sidebarOpen }" :title="!sidebarOpen ? 'Retornos' : ''">
+                            <i class="fas fa-undo w-5 text-lg flex-shrink-0"></i>
+                            <span class="ml-3 font-medium truncate" :class="{ 'hidden': !sidebarOpen }">Retornos</span>
+                        </a>
+                    @endrole
+                    @role('control_produccion|admin_ti')
+                        <a href="{{ route('ventanilla.receptores.index') }}"
+                            class="flex items-center px-4 py-3 text-blue-100 rounded-lg transition-all duration-200 {{ request()->routeIs('ventanilla.receptores.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}"
+                            :class="{ 'justify-center px-3': !sidebarOpen }" :title="!sidebarOpen ? 'Receptores' : ''">
+                            <i class="fas fa-id-badge w-5 text-lg flex-shrink-0"></i>
+                            <span class="ml-3 font-medium truncate" :class="{ 'hidden': !sidebarOpen }">Receptores</span>
+                        </a>
+                    @endrole
                     @role('admin_ti|cobranza')
                         <p class="px-4 py-2 text-xs font-semibold text-blue-300 uppercase tracking-wide"
                             :class="{ 'hidden': !sidebarOpen }">Cobranza</p>
@@ -577,6 +600,26 @@
                         </a>
                     @endrole
 
+                    @role('receptor|control_produccion|admin_ti')
+                        <p class="px-4 py-2 text-xs font-semibold text-blue-300 uppercase tracking-wide">Ventanilla</p>
+                        <a href="{{ route('ventanilla.ingresos.index') }}" @click="mobileMenuOpen = false"
+                            class="flex items-center px-4 py-4 text-blue-100 rounded-xl transition-all duration-200 {{ request()->routeIs('ventanilla.ingresos.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}">
+                            <i class="fas fa-cash-register w-6 text-xl flex-shrink-0"></i>
+                            <span class="ml-4 font-medium">Control Diario</span>
+                        </a>
+                        <a href="{{ route('ventanilla.retornos.index') }}" @click="mobileMenuOpen = false"
+                            class="flex items-center px-4 py-4 text-blue-100 rounded-xl transition-all duration-200 {{ request()->routeIs('ventanilla.retornos.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}">
+                            <i class="fas fa-undo w-6 text-xl flex-shrink-0"></i>
+                            <span class="ml-4 font-medium">Retornos</span>
+                        </a>
+                    @endrole
+                    @role('control_produccion|admin_ti')
+                        <a href="{{ route('ventanilla.receptores.index') }}" @click="mobileMenuOpen = false"
+                            class="flex items-center px-4 py-4 text-blue-100 rounded-xl transition-all duration-200 {{ request()->routeIs('ventanilla.receptores.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}">
+                            <i class="fas fa-id-badge w-6 text-xl flex-shrink-0"></i>
+                            <span class="ml-4 font-medium">Receptores</span>
+                        </a>
+                    @endrole
                     @role('admin_ti|rrhh')
                         <a href="{{ route('empleados.index') }}" @click="mobileMenuOpen = false"
                             class="flex items-center px-4 py-4 text-blue-100 rounded-xl transition-all duration-200 {{ request()->routeIs('empleados.*') ? 'bg-[#C5A049] text-white shadow-lg' : 'hover:bg-blue-900/30' }}">
