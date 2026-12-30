@@ -194,6 +194,110 @@ it('arma la galería del detalle en el orden en que se agregaron las imágenes',
         ->assertSee('mostrarPreview(', false); // el PDF se abre suelto, fuera de la galería
 });
 
+it('muestra el detalle con hora legible, semana del mes, plazo vencido y anterior/siguiente por fecha', function () {
+    $admin = pbcUsuario('admin_ti');
+    $antes = pbcPublicacion($admin, ['tema' => 'La de antes', 'fecha_publicacion' => now()->subDays(6)->toDateString()]);
+    $publicacion = pbcPublicacion($admin, [
+        'tema' => 'La del medio', 'fecha_publicacion' => now()->subDays(3)->toDateString(), 'semana' => 2,
+        'hora' => '14:00:00', 'encabezado' => "\n  Texto del post  \n", 'etiquetas' => '@SAR; @Alcaldía',
+    ]);
+    $mismoDia = pbcPublicacion($admin, ['tema' => 'Mismo día, cargada después', 'fecha_publicacion' => now()->subDays(3)->toDateString()]);
+
+    $this->actingAs($admin)->get(route('calendario-editorial.show', $publicacion))
+        ->assertOk()
+        ->assertSee('2:00 p. m.')
+        ->assertSee('Semana 2 del mes')
+        ->assertSee('Vencida hace 3 días')
+        ->assertSee('<span class="ed-tag">@Alcaldía</span>', false)
+        ->assertSee('<div class="ed-copy">Texto del post</div>', false)
+        ->assertSee('href="' . route('calendario-editorial.show', $antes) . '" rel="prev"', false)
+        ->assertSee('href="' . route('calendario-editorial.show', $mismoDia) . '" rel="next"', false);
+});
+
+it('arma el formulario de edición con hora sin segundos, logos de cada red y el detalle como regreso', function () {
+    $admin = pbcUsuario('admin_ti');
+    $publicacion = pbcPublicacion($admin, ['hora' => '14:00:00', 'publicar_en' => ['TIKTOK'], 'fecha_publicacion' => '2026-12-10']);
+
+    $respuesta = $this->actingAs($admin)
+        ->from(route('calendario-editorial.show', $publicacion))
+        ->get(route('calendario-editorial.edit', $publicacion))
+        ->assertOk()
+        ->assertSee('name="hora" value="14:00"', false)
+        ->assertSee('<span id="fDia">Jueves</span>', false)
+        ->assertSee('name="volver" value="' . route('calendario-editorial.show', $publicacion) . '"', false);
+
+    foreach (CalendarioEditorial::REDES as $red) {
+        $respuesta->assertSee('red-logo--' . strtolower($red), false);
+    }
+});
+
+it('vuelve a donde estaba después de guardar, solo dentro del módulo', function () {
+    $admin = pbcUsuario('admin_ti');
+    $publicacion = pbcPublicacion($admin);
+    $detalle = route('calendario-editorial.show', $publicacion);
+
+    $this->actingAs($admin)->put(route('calendario-editorial.update', $publicacion), pbcFormPublicacion(['estado' => 'pendiente', 'volver' => $detalle]))
+        ->assertRedirect($detalle);
+
+    $listado = route('calendario-editorial.index', ['estado' => 'pendiente']);
+    $this->actingAs($admin)->post(route('calendario-editorial.store'), pbcFormPublicacion(['volver' => $listado]))
+        ->assertRedirect($listado);
+
+    // Un sitio externo o una ruta de otro módulo no se respetan
+    foreach (['https://otro-sitio.com/calendario-editorial', url('/bitacora'), url('/calendario-editorial-falso')] as $volver) {
+        $this->actingAs($admin)->put(route('calendario-editorial.update', $publicacion), pbcFormPublicacion(['estado' => 'pendiente', 'volver' => $volver]))
+            ->assertRedirect(route('calendario-editorial.index'));
+    }
+});
+
+it('no pierde lo escrito al crear si la validación falla', function () {
+    $usuario = pbcUsuario('calendario');
+
+    $this->actingAs($usuario)
+        ->from(route('calendario-editorial.create'))
+        ->post(route('calendario-editorial.store'), [
+            'tema' => '', 'fecha_publicacion' => '2026-12-10', 'encabezado' => 'Texto que no se debe perder',
+            'comentario' => 'Indicación', 'publicar_en' => ['WHATSAPP'],
+        ])
+        ->assertRedirect(route('calendario-editorial.create'))
+        ->assertSessionHasErrors('tema');
+
+    $this->actingAs($usuario)->get(route('calendario-editorial.create'))
+        ->assertSee('Texto que no se debe perder')
+        ->assertSee('Indicación')
+        ->assertSee('value="WHATSAPP" checked', false)
+        ->assertSee('El campo tema es obligatorio');
+});
+
+it('guarda el enlace al marcar como publicado y limpia quién publicó si se revierte', function () {
+    $admin = pbcUsuario('admin_ti');
+    $publicacion = pbcPublicacion($admin);
+
+    // Solo admin_ti marca como publicado
+    $this->actingAs(pbcUsuario('calendario'))->post(route('calendario-editorial.publicar', $publicacion))->assertForbidden();
+
+    $this->actingAs($admin)->post(route('calendario-editorial.publicar', $publicacion), ['enlace' => 'facebook.com/ccisur/posts/9'])
+        ->assertSessionHasNoErrors();
+    $publicacion->refresh();
+    expect($publicacion->estado)->toBe('publicado')
+        ->and($publicacion->enlace)->toBe('https://facebook.com/ccisur/posts/9')
+        ->and($publicacion->publicado_por)->toBe($admin->id)
+        ->and($publicacion->fecha_publicado)->not->toBeNull();
+
+    // Sin enlace (botón del listado) no borra el que ya tenía; uno inválido se rechaza
+    $this->actingAs($admin)->post(route('calendario-editorial.publicar', $publicacion))->assertSessionHasNoErrors();
+    expect($publicacion->fresh()->enlace)->toBe('https://facebook.com/ccisur/posts/9');
+    $this->actingAs($admin)->post(route('calendario-editorial.publicar', $publicacion), ['enlace' => 'no es un enlace'])
+        ->assertSessionHasErrors('enlace');
+
+    $this->actingAs($admin)->put(route('calendario-editorial.update', $publicacion), pbcFormPublicacion(['estado' => 'reprogramado']))
+        ->assertSessionHasNoErrors();
+    $publicacion->refresh();
+    expect($publicacion->estado)->toBe('reprogramado')
+        ->and($publicacion->publicado_por)->toBeNull()
+        ->and($publicacion->fecha_publicado)->toBeNull();
+});
+
 it('entrega al calendario solo el rango visible y con filtros', function () {
     $admin = pbcUsuario('admin_ti');
     pbcPublicacion($admin, ['tema' => 'Diciembre FB', 'fecha_publicacion' => '2026-12-05', 'hora' => '09:30', 'publicar_en' => ['FACEBOOK']]);

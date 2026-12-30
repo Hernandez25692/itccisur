@@ -24,6 +24,12 @@ class CalendarioEditorial extends Model
 
     public const REDES = ['FACEBOOK', 'INSTAGRAM', 'X', 'LINKEDIN', 'YOUTUBE', 'WHATSAPP', 'TIKTOK', 'OTRA'];
 
+    /** Nombre como lo escribe cada red (el valor guardado va en mayúsculas). */
+    public const NOMBRES_REDES = [
+        'FACEBOOK' => 'Facebook', 'INSTAGRAM' => 'Instagram', 'X' => 'X', 'LINKEDIN' => 'LinkedIn',
+        'YOUTUBE' => 'YouTube', 'WHATSAPP' => 'WhatsApp', 'TIKTOK' => 'TikTok', 'OTRA' => 'Otra',
+    ];
+
     public const AREAS = [
         'Día festivo', 'Calendario', 'Bienvenida socios', 'Post capacitación', 'Vacantes',
         'Servicio empresarial', 'Comunicado', 'Nota de duelo', 'Nota de prensa', 'Evento',

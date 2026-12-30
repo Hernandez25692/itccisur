@@ -77,7 +77,7 @@ class CalendarioEditorialController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->reglas());
+        $data = $request->validate($this->reglas(), [], $this->nombresCampos());
 
         $data['creado_por'] = Auth::id();
         $data['estado']     = 'pendiente';
@@ -87,8 +87,7 @@ class CalendarioEditorialController extends Controller
 
         $this->guardarAdjuntos($request, $calendario);
 
-        return redirect()
-            ->route('calendario-editorial.index')
+        return redirect($this->destinoVolver($request))
             ->with('success', 'Actividad registrada correctamente');
     }
 
@@ -118,7 +117,7 @@ class CalendarioEditorialController extends Controller
             'nota_admin' => 'nullable|string',
         ] : []);
 
-        $data = $request->validate($reglas);
+        $data = $request->validate($reglas, [], $this->nombresCampos());
 
         // Si se desmarcan todas las casillas, el navegador no manda el campo
         $data['contenido']   = $data['contenido'] ?? null;
@@ -133,14 +132,52 @@ class CalendarioEditorialController extends Controller
             $data['publicado_por']   = Auth::id();
         }
 
+        // Si deja de estar publicada, ya no tiene quién ni cuándo la publicó
+        if (
+            isset($data['estado']) && $data['estado'] !== 'publicado' &&
+            $calendarioEditorial->estado === 'publicado'
+        ) {
+            $data['fecha_publicado'] = null;
+            $data['publicado_por']   = null;
+        }
+
         // Actualizar datos principales
         $calendarioEditorial->update($data);
 
         $this->guardarAdjuntos($request, $calendarioEditorial);
 
-        return redirect()
-            ->route('calendario-editorial.index')
+        return redirect($this->destinoVolver($request))
             ->with('success', 'Actividad actualizada correctamente');
+    }
+
+    /**
+     * A dónde volver después de guardar: lo que mandó el formulario (listado con filtros,
+     * calendario o detalle), solo si es una página de este módulo en este mismo sitio.
+     */
+    private function destinoVolver(Request $request): string
+    {
+        $volver = (string) $request->input('volver');
+        $base = preg_quote(url('/calendario-editorial'), '#');
+
+        return preg_match("#^{$base}(/|\?|$)#", $volver) ? $volver : route('calendario-editorial.index');
+    }
+
+    /** Nombres de los campos en los mensajes de error ("El campo fecha de publicación es obligatorio"). */
+    private function nombresCampos(): array
+    {
+        return [
+            'fecha_publicacion' => 'fecha de publicación',
+            'hora'              => 'hora',
+            'semana'            => 'semana del mes',
+            'tema'              => 'tema',
+            'area'              => 'área',
+            'encabezado'        => 'texto de la publicación',
+            'publicar_en.*'     => 'red social',
+            'contenido.*'       => 'formato',
+            'adjuntos.*'        => 'archivo adjunto',
+            'enlace'            => 'enlace',
+            'nota_admin'        => 'nota administrativa',
+        ];
     }
 
     public function verAdjunto(CalendarioEditorialAdjunto $adjunto)
@@ -178,15 +215,23 @@ class CalendarioEditorialController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function marcarPublicado(CalendarioEditorial $calendarioEditorial)
+    public function marcarPublicado(Request $request, CalendarioEditorial $calendarioEditorial)
     {
         abort_unless(Auth::user()->hasRole('admin_ti'), 403);
 
-        $calendarioEditorial->update([
+        // El detalle pide el enlace al marcar (opcional); el listado no lo manda
+        if ($request->filled('enlace') && !preg_match('#^https?://#i', $request->enlace)) {
+            $request->merge(['enlace' => 'https://' . ltrim($request->enlace, '/')]);
+        }
+
+        $data = $request->validate(['enlace' => 'nullable|url:http,https|max:2048']);
+
+        $calendarioEditorial->update(array_filter([
             'estado' => 'publicado',
             'fecha_publicado' => now(),
             'publicado_por' => Auth::id(),
-        ]);
+            'enlace' => $data['enlace'] ?? null,
+        ]));
 
         return back()->with('success', 'Actividad marcada como publicada');
     }
@@ -195,7 +240,24 @@ class CalendarioEditorialController extends Controller
     {
         $calendarioEditorial->load('adjuntos', 'creador', 'publicadoPor');
 
-        return view('calendario_editorial.show', compact('calendarioEditorial'));
+        // Publicación anterior y siguiente por fecha, para recorrer el plan sin volver al listado
+        $fecha = $calendarioEditorial->fecha_publicacion->toDateString();
+        $id = $calendarioEditorial->id;
+        $columnas = ['id', 'tema', 'fecha_publicacion'];
+
+        $anterior = CalendarioEditorial::query()
+            ->where(fn ($q) => $q->whereDate('fecha_publicacion', '<', $fecha)
+                ->orWhere(fn ($q) => $q->whereDate('fecha_publicacion', $fecha)->where('id', '<', $id)))
+            ->orderByDesc('fecha_publicacion')->orderByDesc('id')
+            ->first($columnas);
+
+        $siguiente = CalendarioEditorial::query()
+            ->where(fn ($q) => $q->whereDate('fecha_publicacion', '>', $fecha)
+                ->orWhere(fn ($q) => $q->whereDate('fecha_publicacion', $fecha)->where('id', '>', $id)))
+            ->orderBy('fecha_publicacion')->orderBy('id')
+            ->first($columnas);
+
+        return view('calendario_editorial.show', compact('calendarioEditorial', 'anterior', 'siguiente'));
     }
 
     public function calendar()
